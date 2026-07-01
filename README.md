@@ -34,8 +34,8 @@ defaulted or invented.
 
 ## Milestone status
 
-- [x] **A — Scaffold + config** *(awaiting Gate A confirmation)*
-- [ ] B — Supabase schema + types + seed
+- [x] **A — Scaffold + config**
+- [x] **B — Supabase schema + types + seed** *(awaiting Gate B: human applies the migration)*
 - [ ] C — Ledger agent (read-only worker)
 - [ ] D — n8n trigger
 - [ ] E — Command center dashboard + gate mechanic
