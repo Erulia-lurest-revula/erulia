@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Erulia — Command Center</title>
+<link rel="preconnect" href="https://api.fontshare.com" />
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,500&f[]=satoshi@500,700,400&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+
+<style>
+  :root{
+    --paper:#E9E3D3;
+    --paper-2:#DED7C4;
+    --field:#C0C9AC;
+    --field-2:#B4BE9C;
+    --ink:#23271F;
+    --ink-soft:#3E4437;
+    --structure:#F3EFE4;
+    --roof:#4A5142;
+    --roof-2:#565E4C;
+    --line:#8B9773;
+    --green:#2E9E62;      /* reserved: healthy / ready / approved */
+    --amber:#C1832A;      /* needs your decision */
+    --red:#B5442C;        /* issue */
+    --idle:#9B9E90;       /* idle */
+    --slate:#7C8B9A;      /* district: marketing */
+    --clay:#A6764F;       /* district: product */
+    --sand:#8A8459;       /* district: knowledge */
+    --disp:"Clash Display","Space Grotesk",system-ui,sans-serif;
+    --body:"Satoshi",system-ui,-apple-system,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,monospace;
+  }
+
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:var(--body);
+    color:var(--ink);
+    background:var(--paper);
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .ec-shell{max-width:1240px;margin:0 auto;padding:18px 20px 40px}
+
+  /* ---------- top bar ---------- */
+  .ec-top{
+    display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+    padding:14px 18px;border:1.5px solid var(--ink);
+    background:var(--paper-2);border-radius:4px;
+  }
+  .ec-brand{display:flex;flex-direction:column;line-height:1;margin-right:auto}
+  .ec-brand__name{font-family:var(--disp);font-weight:600;font-size:20px;letter-spacing:.14em}
+  .ec-brand__sub{font-family:var(--mono);font-size:11px;color:var(--ink-soft);margin-top:6px;letter-spacing:.05em}
+  .ec-readout{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);text-align:right;line-height:1.5}
+  .ec-readout b{color:var(--ink)}
+  .ec-readout .ok{color:var(--green);font-weight:700}
+
+  /* ---------- tick rule (signature) ---------- */
+  .ec-rule{margin:16px 2px 4px}
+  .ec-rule__label{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--ink-soft);text-transform:uppercase;margin-bottom:6px}
+  .ec-rule__track{position:relative;height:34px}
+  .ec-tick{position:absolute;top:0;width:1.5px;height:9px;background:var(--line)}
+  .ec-tick--major{height:15px;background:var(--ink)}
+  .ec-run{position:absolute;top:16px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:3px}
+  .ec-run__dot{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--ink)}
+  .ec-run__t{font-family:var(--mono);font-size:9px;color:var(--ink-soft)}
+
+  /* ---------- main grid ---------- */
+  .ec-main{display:grid;grid-template-columns:1fr 372px;gap:16px;margin-top:12px}
+  @media (max-width:940px){.ec-main{grid-template-columns:1fr}}
+
+  /* ---------- map ---------- */
+  .ec-map{
+    position:relative;border:1.5px solid var(--ink);border-radius:4px;overflow:hidden;
+    background:
+      radial-gradient(120% 90% at 30% 15%, var(--field) 0%, var(--field-2) 70%);
+    aspect-ratio:16/11;min-height:420px;
+  }
+  .ec-map__paths{position:absolute;inset:0;width:100%;height:100%}
+  .ec-map__legend{
+    position:absolute;left:12px;bottom:10px;display:flex;gap:14px;flex-wrap:wrap;
+    font-family:var(--mono);font-size:10px;color:var(--ink-soft);
+    background:rgba(233,227,211,.82);border:1px solid var(--line);border-radius:3px;padding:6px 9px;
+  }
+  .ec-map__legend span{display:inline-flex;align-items:center;gap:5px}
+  .ec-swatch{width:8px;height:8px;border-radius:50%;border:1px solid var(--ink)}
+
+  .ec-bldg{
+    position:absolute;transform:translate(-50%,-50%);
+    display:flex;flex-direction:column;align-items:center;gap:5px;
+    cursor:pointer;width:118px;
+    background:transparent;border:0;padding:0;font-family:inherit;
+    transition:transform .16s ease;
+  }
+  .ec-bldg:hover,.ec-bldg:focus-visible{transform:translate(-50%,-56%);outline:none}
+  .ec-bldg__svg{filter:drop-shadow(0 3px 0 rgba(35,39,31,.16))}
+  .ec-bldg__plate{
+    display:flex;align-items:center;gap:6px;
+    background:var(--structure);border:1.5px solid var(--ink);border-left-width:4px;
+    border-radius:3px;padding:4px 8px;max-width:100%;
+  }
+  .ec-bldg__txt{display:flex;flex-direction:column;line-height:1.05;min-width:0}
+  .ec-bldg__name{font-family:var(--disp);font-weight:500;font-size:12.5px;white-space:nowrap}
+  .ec-bldg__agent{font-family:var(--mono);font-size:9px;color:var(--ink-soft);white-space:nowrap}
+  .ec-dot{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--ink);flex:0 0 auto}
+  .ec-bldg--sel .ec-bldg__plate{box-shadow:0 0 0 3px var(--ink)}
+  .ec-bldg--core .ec-bldg__svg{transform:scale(1.18)}
+
+  .is-healthy{background:var(--green)} .is-attention{background:var(--amber)}
+  .is-idle{background:var(--idle)} .is-issue{background:var(--red)}
+  .brd-core{border-left-color:var(--ink)} .brd-marketing{border-left-color:var(--slate)}
+  .brd-product{border-left-color:var(--clay)} .brd-knowledge{border-left-color:var(--sand)}
+
+  /* ---------- sidebar ---------- */
+  .ec-side{display:flex;flex-direction:column;gap:16px}
+  .ec-card{border:1.5px solid var(--ink);border-radius:4px;background:var(--paper-2);overflow:hidden}
+  .ec-card__hd{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:10px 13px;border-bottom:1.5px solid var(--ink);background:var(--paper);
+  }
+  .ec-card__ttl{font-family:var(--disp);font-weight:500;font-size:13px;letter-spacing:.06em}
+  .ec-card__count{font-family:var(--mono);font-size:11px;color:var(--paper);background:var(--ink);border-radius:20px;padding:2px 8px}
+  .ec-card__count.zero{background:var(--green)}
+  .ec-card__bd{padding:11px 13px}
+
+  /* gate items */
+  .ec-gate{border:1.25px solid var(--line);border-radius:3px;padding:10px 11px;margin-bottom:9px;background:var(--structure)}
+  .ec-gate:last-child{margin-bottom:0}
+  .ec-gate__top{display:flex;align-items:center;gap:7px;margin-bottom:5px}
+  .ec-gate__badge{font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;border-radius:2px;border:1px solid var(--ink);color:var(--ink)}
+  .ec-gate__badge.hard{background:var(--amber);color:#fff;border-color:var(--amber)}
+  .ec-gate__from{font-family:var(--mono);font-size:10px;color:var(--ink-soft);margin-left:auto}
+  .ec-gate__txt{font-size:13px;line-height:1.34;margin:0 0 9px}
+  .ec-gate__act{display:flex;gap:7px}
+  .ec-btn{font-family:var(--mono);font-size:11px;letter-spacing:.03em;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:3px;padding:5px 10px;cursor:pointer;transition:background .12s,color .12s}
+  .ec-btn:hover{background:var(--ink);color:var(--paper)}
+  .ec-btn--ok{border-color:var(--green);color:var(--green)}
+  .ec-btn--ok:hover{background:var(--green);color:#fff}
+  .ec-empty{font-size:12.5px;color:var(--ink-soft);line-height:1.4}
+  .ec-empty b{color:var(--green)}
+
+  /* briefing */
+  .ec-brief{list-style:none;margin:0;padding:0}
+  .ec-brief li{display:flex;gap:9px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:12.5px;line-height:1.35}
+  .ec-brief li:last-child{border-bottom:0}
+  .ec-brief__k{font-family:var(--mono);font-size:10px;color:var(--ink-soft);flex:0 0 46px;padding-top:1px}
+
+  /* agent detail */
+  .ec-det__row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:12.5px}
+  .ec-det__row:last-child{border-bottom:0}
+  .ec-det__k{font-family:var(--mono);font-size:10.5px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.05em}
+  .ec-det__v{text-align:right}
+  .ec-det__out{margin-top:10px;padding:10px;border:1.25px solid var(--line);border-radius:3px;background:var(--structure);font-size:12.5px;line-height:1.4}
+  .ec-det__out .ec-det__k{display:block;margin-bottom:5px}
+  .ec-chip{font-family:var(--mono);font-size:10px;border:1px solid var(--ink);border-radius:2px;padding:1px 6px}
+  .ec-chip--ro{color:var(--ink-soft)}
+  .ec-back{font-family:var(--mono);font-size:11px;background:none;border:0;color:var(--ink-soft);cursor:pointer;padding:0}
+  .ec-back:hover{color:var(--ink)}
+
+  /* feed */
+  .ec-feed{list-style:none;margin:0;padding:0;font-family:var(--mono);font-size:11px;max-height:190px;overflow:auto}
+  .ec-feed li{display:flex;gap:8px;padding:4px 0;color:var(--ink-soft);line-height:1.3}
+  .ec-feed__t{flex:0 0 42px}
+  .ec-feed__m{color:var(--ink)}
+  .ec-feed__m.ok{color:var(--green)}
+  .ec-feed__m.hold{color:var(--amber)}
+
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="ec-shell">
+
+  <div class="ec-top">
+    <div class="ec-brand">
+      <div class="ec-brand__name">ERULIA</div>
+      <div class="ec-brand__sub">COMMAND CENTER · ops</div>
+    </div>
+    <div class="ec-readout" id="ec-readout"></div>
+  </div>
+
+  <div class="ec-rule">
+    <div class="ec-rule__label">Cycle timeline — agent runs, last 24h</div>
+    <div class="ec-rule__track" id="ec-rule"></div>
+  </div>
+
+  <div class="ec-main">
+    <div class="ec-map" id="ec-map">
+      <svg class="ec-map__paths" viewBox="0 0 100 100" preserveAspectRatio="none" id="ec-paths" aria-hidden="true"></svg>
+      <div class="ec-map__legend">
+        <span><i class="ec-swatch is-healthy"></i>healthy</span>
+        <span><i class="ec-swatch is-attention"></i>needs you</span>
+        <span><i class="ec-swatch is-idle"></i>idle</span>
+        <span><i class="ec-swatch is-issue"></i>issue</span>
+      </div>
+    </div>
+
+    <div class="ec-side">
+      <div class="ec-card" id="ec-panel"></div>
+
+      <div class="ec-card">
+        <div class="ec-card__hd"><span class="ec-card__ttl">Activity</span></div>
+        <div class="ec-card__bd"><ul class="ec-feed" id="ec-feed"></ul></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  // ---- agent data (Erulia-specific) ----
+  var districtColor={core:"core",marketing:"marketing",product:"product",knowledge:"knowledge"};
+  var AGENTS=[
+    {id:"cmd",name:"Command Center",agent:"orchestrator",type:"hall",group:"core",x:50,y:47,status:"healthy",
+      model:"Opus",trigger:"heartbeat 30m",scope:"reads all state",run:"06:30",
+      out:"Compiled today's briefing. 3 items need your decision. OpenRouter + API spend nominal."},
+    {id:"signal",name:"Signal Post",agent:"community",type:"post",group:"marketing",x:19,y:22,status:"attention",
+      model:"Haiku→Sonnet",trigger:"daily 06:00",scope:"read-only web/Reddit · never posts",run:"06:02",
+      out:"4 on-ICP threads in r/GetStudying & r/college. Drafted replies for 3 — awaiting your approval."},
+    {id:"studio",name:"Studio",agent:"content",type:"tower",group:"marketing",x:34,y:15,status:"attention",
+      model:"Sonnet + Higgsfield",trigger:"Mon/Wed/Fri",scope:"Higgsfield gen · n8n route",run:"05:40",
+      out:"Generated 3 clips: 'Readiness 40→90% Organic Chem'. Captioned, 9:16. Approve before publish."},
+    {id:"beacon",name:"Beacon",agent:"geo/aeo",type:"tower",group:"marketing",x:19,y:46,status:"healthy",
+      model:"Sonnet",trigger:"weekly + monthly scan",scope:"read-only · draft to PR",run:"Sun 04:00",
+      out:"Brand cited in 6/20 category prompts (▲ from 4). Drafted 'Revula vs NotebookLM' page → PR #212."},
+    {id:"chronicle",name:"Chronicle",agent:"build-in-public",type:"house",group:"marketing",x:34,y:46,status:"idle",
+      model:"Sonnet",trigger:"Tue/Thu/Sat",scope:"draft only",run:"yesterday",
+      out:"Next post drafts queued for Thu. Nothing pending."},
+    {id:"ledger",name:"Ledger",agent:"feedback",type:"house",group:"product",x:71,y:22,status:"healthy",
+      model:"Sonnet",trigger:"weekly (Sun)",scope:"read Supabase/PostHog · PII-scoped, in-region",run:"Sun 05:00",
+      out:"Weekly themes: 'is my score trustworthy?' (31%), group-study interest rising. Drop-off at email-confirm step."},
+    {id:"workshop",name:"Workshop",agent:"product-ops",type:"lab",group:"product",x:83,y:44,status:"issue",
+      model:"Sonnet + Claude Code",trigger:"on deploy + daily",scope:"read repo/analytics · draft PR · no deploy",run:"07:10",
+      out:"⚠ Citation anchors failing on 2 lectures — segment timestamps missing. Likely a Whisper model regression. Fix drafted → PR #214."},
+    {id:"chamber",name:"Chamber",agent:"meetings",type:"hall",group:"product",x:71,y:60,status:"idle",
+      model:"Sonnet",trigger:"calendar",scope:"read calendar/docs",run:"—",
+      out:"No meetings scheduled today."},
+    {id:"archive",name:"Archive",agent:"knowledge",type:"house",group:"knowledge",x:40,y:76,status:"healthy",
+      model:"Sonnet",trigger:"weekly",scope:"read/write vault repo",run:"Mon 03:00",
+      out:"Synthesized 2 new skills from last week's learnings. Vault index current."},
+    {id:"watchtower",name:"Watchtower",agent:"strategy",type:"tower",group:"knowledge",x:61,y:76,status:"idle",
+      model:"Opus",trigger:"weekly + monthly",scope:"read-only web",run:"Mon 04:30",
+      out:"Monthly portfolio re-balance due in 6 days. No competitor moves flagged this cycle."}
+  ];
+
+  var GATES=[
+    {id:"g1",from:"studio",hard:true,badge:"publish",txt:"Publish 3 Studio clips (Readiness-Score hook) to TikTok + Reels?"},
+    {id:"g2",from:"signal",hard:true,badge:"reddit",txt:"3 drafted replies ready for r/GetStudying threads — review wording before you post them yourself."},
+    {id:"g3",from:"beacon",hard:false,badge:"merge pr",txt:"Merge PR #212 — new 'Revula vs NotebookLM' comparison page."}
+  ];
+
+  var BRIEF=[
+    {k:"06:30",t:"OpenRouter WARN cleared · API spend $2.14 today, under cap."},
+    {k:"05:40",t:"Studio produced 3 review-ready clips."},
+    {k:"05:00",t:"Ledger: email-confirm step is the top drop-off — worth a look."},
+    {k:"07:10",t:"Workshop found a citation-anchor regression (see Workshop)."}
+  ];
+
+  var FEED=[
+    {t:"07:12",m:"workshop opened PR #214 (citation fix)",c:""},
+    {t:"06:31",m:"orchestrator posted daily briefing → Telegram",c:"ok"},
+    {t:"06:02",m:"signal surfaced 4 threads (0 posted — gated)",c:""},
+    {t:"05:41",m:"studio → higgsfield: 3 clips generated",c:""},
+    {t:"04:02",m:"beacon monitored 20 category prompts",c:""}
+  ];
+
+  // ---- svg building silhouettes (original) ----
+  function svg(type){
+    var r='<svg class="ec-bldg__svg" width="62" height="50" viewBox="0 0 62 50" xmlns="http://www.w3.org/2000/svg">';
+    var ink='#23271F',roof='#4A5142',roof2='#565E4C',body='#F3EFE4',win='#C0C9AC',dark='#3E4437';
+    function rect(x,y,w,h,f){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+f+'" stroke="'+ink+'" stroke-width="1.5"/>';}
+    if(type==="hall"){
+      r+='<polygon points="6,24 31,10 56,24" fill="'+roof+'" stroke="'+ink+'" stroke-width="1.5"/>';
+      r+=rect(10,24,42,22,body);
+      r+=rect(17,32,7,14,dark)+rect(38,32,7,9,win)+rect(28,32,6,6,win);
+    }else if(type==="tower"){
+      r+='<polygon points="20,16 31,6 42,16" fill="'+roof+'" stroke="'+ink+'" stroke-width="1.5"/>';
+      r+=rect(22,16,18,30,body);
+      r+=rect(27,21,8,7,win)+rect(27,32,8,14,dark);
+    }else if(type==="post"){
+      r+='<line x1="31" y1="4" x2="31" y2="16" stroke="'+ink+'" stroke-width="1.5"/>';
+      r+='<circle cx="31" cy="4" r="3" fill="'+roof+'" stroke="'+ink+'" stroke-width="1.5"/>';
+      r+='<polygon points="19,20 31,12 43,20" fill="'+roof2+'" stroke="'+ink+'" stroke-width="1.5"/>';
+      r+=rect(22,20,18,26,body)+rect(28,30,7,16,dark)+rect(26,24,10,4,win);
+    }else if(type==="lab"){
+      r+=rect(44,12,5,10,dark); // chimney
+      r+='<polygon points="8,26 31,12 54,26" fill="'+roof+'" stroke="'+ink+'" stroke-width="1.5"/>';
+      r+=rect(12,26,38,20,body)+rect(17,31,9,9,win)+rect(35,31,9,9,win)+rect(27,37,7,9,dark);
+    }else{ // house
+      r+='<polygon points="10,24 31,11 52,24" fill="'+roof+'" stroke="'+ink+'" stroke-width="1.5"/>';
+      r+=rect(14,24,34,22,body)+rect(19,31,9,15,dark)+rect(33,31,9,8,win);
+    }
+    r+='</svg>';return r;
+  }
+
+  var byId={};AGENTS.forEach(function(a){byId[a.id]=a;});
+  var selected=null;
+  var map=document.getElementById('ec-map');
+  var paths=document.getElementById('ec-paths');
+  var panel=document.getElementById('ec-panel');
+  var feedEl=document.getElementById('ec-feed');
+
+  // ---- readout ----
+  function pad(n){return n<10?'0'+n:''+n;}
+  var d=new Date();
+  document.getElementById('ec-readout').innerHTML=
+    'CYCLE <b>'+pad(d.getHours())+':'+pad(d.getMinutes())+' CET</b> · '+
+    'SYSTEM <span class="ok">OK</span> · SPEND <b>$2.14</b>/day &nbsp;cap $8<br>'+
+    'AGENTS <b>10</b> · HEALTHY <b>5</b> · NEEDS YOU <b>'+GATES.length+'</b> · ISSUES <b>1</b>';
+
+  // ---- tick rule ----
+  (function(){
+    var rule=document.getElementById('ec-rule');
+    for(var h=0;h<=24;h++){
+      var t=document.createElement('div');
+      t.className='ec-tick'+(h%6===0?' ec-tick--major':'');
+      t.style.left=(h/24*100)+'%';rule.appendChild(t);
+    }
+    var runs=[["cmd",6.5],["signal",6.0],["studio",5.7],["beacon",4.0],["ledger",5.0],["workshop",7.2],["archive",3.0],["watchtower",4.5]];
+    runs.forEach(function(rn){
+      var a=byId[rn[0]];var wrap=document.createElement('div');
+      wrap.className='ec-run';wrap.style.left=(rn[1]/24*100)+'%';
+      wrap.innerHTML='<span class="ec-run__dot '+statusClass(a.status)+'"></span><span class="ec-run__t">'+rn[1].toFixed(1).replace('.0','')+'h</span>';
+      rule.appendChild(wrap);
+    });
+  })();
+
+  function statusClass(s){return s==="healthy"?"is-healthy":s==="attention"?"is-attention":s==="issue"?"is-issue":"is-idle";}
+
+  // ---- paths ----
+  function drawPaths(){
+    var c=byId.cmd,s='';
+    AGENTS.forEach(function(a){
+      if(a.id==="cmd")return;
+      s+='<line x1="'+c.x+'" y1="'+(c.y+3)+'" x2="'+a.x+'" y2="'+a.y+'" stroke="var(--line)" stroke-width="'+(selected===a.id?'1.1':'0.55')+'" stroke-dasharray="'+(selected===a.id?'0':'2 1.6')+'" vector-effect="non-scaling-stroke"/>';
+    });
+    paths.innerHTML=s;
+  }
+
+  // ---- buildings ----
+  function drawBuildings(){
+    document.querySelectorAll('.ec-bldg').forEach(function(n){n.remove();});
+    AGENTS.forEach(function(a){
+      var b=document.createElement('button');
+      b.className='ec-bldg brd-'+districtColor[a.group]+(a.group==="core"?' ec-bldg--core':'')+(selected===a.id?' ec-bldg--sel':'');
+      b.style.left=a.x+'%';b.style.top=a.y+'%';
+      b.setAttribute('aria-label',a.name+' — '+a.status);
+      b.innerHTML=svg(a.type)+
+        '<span class="ec-bldg__plate brd-'+districtColor[a.group]+'">'+
+          '<span class="ec-dot '+statusClass(a.status)+'"></span>'+
+          '<span class="ec-bldg__txt"><span class="ec-bldg__name">'+a.name+'</span>'+
+          '<span class="ec-bldg__agent">'+a.agent+'</span></span>'+
+        '</span>';
+      b.onclick=function(){selected=(selected===a.id?null:a.id);render();};
+      map.appendChild(b);
+    });
+  }
+
+  // ---- sidebar: gates+briefing OR agent detail ----
+  function renderPanel(){
+    if(selected){
+      var a=byId[selected];
+      panel.innerHTML=
+        '<div class="ec-card__hd"><span class="ec-card__ttl">'+a.name+'</span>'+
+          '<button class="ec-back" id="ec-back">← all agents</button></div>'+
+        '<div class="ec-card__bd">'+
+          row('agent',a.agent)+
+          row('status','<span class="ec-dot '+statusClass(a.status)+'" style="display:inline-block;vertical-align:middle;margin-right:6px"></span>'+a.status)+
+          row('model','<span class="ec-chip">'+a.model+'</span>')+
+          row('trigger',a.trigger)+
+          row('scope','<span class="ec-chip ec-chip--ro">'+a.scope+'</span>')+
+          row('last run',a.run)+
+          '<div class="ec-det__out"><span class="ec-det__k">latest output</span>'+a.out+'</div>'+
+        '</div>';
+      document.getElementById('ec-back').onclick=function(){selected=null;render();};
+      return;
+    }
+    var gs=GATES.map(function(g){
+      var a=byId[g.from];
+      return '<div class="ec-gate" data-g="'+g.id+'">'+
+        '<div class="ec-gate__top">'+
+          '<span class="ec-gate__badge'+(g.hard?' hard':'')+'">'+g.badge+'</span>'+
+          '<span class="ec-gate__from">'+a.name+'</span></div>'+
+        '<p class="ec-gate__txt">'+g.txt+'</p>'+
+        '<div class="ec-gate__act">'+
+          '<button class="ec-btn ec-btn--ok" data-ok="'+g.id+'">Approve</button>'+
+          '<button class="ec-btn" data-hold="'+g.id+'">Hold</button>'+
+          '<button class="ec-btn" data-edit="'+g.id+'">Edit</button>'+
+        '</div></div>';
+    }).join('');
+    if(!GATES.length) gs='<div class="ec-empty"><b>All clear.</b> No pending decisions — agents are drafting the next cycle.</div>';
+
+    panel.innerHTML=
+      '<div class="ec-card__hd"><span class="ec-card__ttl">Needs your decision</span>'+
+        '<span class="ec-card__count'+(GATES.length?'':' zero')+'">'+GATES.length+'</span></div>'+
+      '<div class="ec-card__bd">'+gs+
+        '<div style="height:14px"></div>'+
+        '<div class="ec-card__ttl" style="font-size:12px;margin-bottom:8px;letter-spacing:.04em">This cycle</div>'+
+        '<ul class="ec-brief">'+BRIEF.map(function(x){return '<li><span class="ec-brief__k">'+x.k+'</span><span>'+x.t+'</span></li>';}).join('')+'</ul>'+
+      '</div>';
+
+    panel.querySelectorAll('[data-ok]').forEach(function(btn){btn.onclick=function(){resolve(btn.getAttribute('data-ok'),'ok');};});
+    panel.querySelectorAll('[data-hold]').forEach(function(btn){btn.onclick=function(){resolve(btn.getAttribute('data-hold'),'hold');};});
+    panel.querySelectorAll('[data-edit]').forEach(function(btn){btn.onclick=function(){resolve(btn.getAttribute('data-edit'),'edit');};});
+  }
+  function row(k,v){return '<div class="ec-det__row"><span class="ec-det__k">'+k+'</span><span class="ec-det__v">'+v+'</span></div>';}
+
+  function resolve(id,kind){
+    var idx=-1;GATES.forEach(function(g,i){if(g.id===id)idx=i;});
+    if(idx<0)return;
+    var g=GATES[idx];var a=byId[g.from];
+    var verb=kind==="ok"?"approved":kind==="hold"?"held":"editing";
+    var cls=kind==="ok"?"ok":kind==="hold"?"hold":"";
+    if(kind!=="edit"){GATES.splice(idx,1); if(a.status==="attention")a.status="healthy";}
+    var now=new Date();
+    FEED.unshift({t:pad(now.getHours())+':'+pad(now.getMinutes()),m:'you '+verb+' — '+a.name+' ('+g.badge+')',c:cls});
+    render();
+  }
+
+  function renderFeed(){
+    feedEl.innerHTML=FEED.slice(0,12).map(function(f){
+      return '<li><span class="ec-feed__t">'+f.t+'</span><span class="ec-feed__m '+(f.c||'')+'">'+f.m+'</span></li>';
+    }).join('');
+  }
+
+  function render(){drawPaths();drawBuildings();renderPanel();renderFeed();}
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,39 +1,43 @@
--- seed.sql — 10 agents + 1 demo gate, so the approve/hold/edit mechanic is
--- testable end-to-end at Gate E. Run after 0001_init.sql.
+-- seed.sql — the 10-agent Phase-0 fleet (from IMPLEMENTATION-PLAN.md §2) + 1 demo
+-- gate, so the approve/hold/edit mechanic is testable end-to-end at Gate E.
+-- Run after 0001_init.sql.
 --
--- NOTE: agent names / kinds / scopes below are a sensible Phase-0 fleet
--- INFERRED from the brief (Ledger is the one live, read-only agent; §6 names
--- Signal Post, Studio, Beacon). Reconcile against the real product plan before
--- Gate E — editing these rows is cosmetic and changes nothing structural.
 -- Scopes are only 'read-only' or 'draft' — nothing is 'act' in this slice.
+-- Ledger is the one live agent (read-only). Statuses start 'idle' except:
+--   - signal-post = 'attention' (it owns the pending demo gate below)
+-- Ledger flips itself to 'healthy' the first time its worker runs (Milestone C).
 
 insert into agents (id, name, kind, "group", status, model, trigger, scope) values
-  ('ledger',      'Ledger',      'feedback-clustering',  'product',   'healthy',   'sonnet', 'weekly · Sun 05:00 CET', 'read-only'),
-  ('warden',      'Warden',      'health-monitoring',    'core',      'healthy',   'haiku',  'hourly',                 'read-only'),
-  ('tally',       'Tally',       'metrics-reporting',    'core',      'healthy',   'haiku',  'daily · 06:00 CET',      'read-only'),
-  ('compass',     'Compass',     'roadmap-synthesis',    'product',   'healthy',   'sonnet', 'weekly · Mon 07:00 CET', 'read-only'),
-  ('almanac',     'Almanac',     'knowledge-curation',   'knowledge', 'idle',      'haiku',  'on-demand',              'read-only'),
-  ('signal-post', 'Signal Post', 'social-drafting',      'marketing', 'attention', 'sonnet', 'daily · 09:00 CET',      'draft'),
-  ('beacon',      'Beacon',      'outreach-drafting',    'marketing', 'idle',      'sonnet', 'weekly · Tue 08:00 CET', 'draft'),
-  ('studio',      'Studio',      'creative-asset-draft', 'marketing', 'idle',      'opus',   'on-demand',              'draft'),
-  ('quill',       'Quill',       'content-drafting',     'knowledge', 'idle',      'sonnet', 'weekly · Wed 10:00 CET', 'draft'),
-  ('herald',      'Herald',      'changelog-drafting',   'marketing', 'idle',      'sonnet', 'on-release',             'draft')
+  ('command-center', 'Command Center', 'orchestrator',     'core',      'idle',      'opus',   'heartbeat 30m + 06:30',  'read-only'),
+  ('signal-post',    'Signal Post',    'community',         'marketing', 'attention', 'haiku',  'daily 06:00',            'read-only'),
+  ('studio',         'Studio',         'content',           'marketing', 'idle',      'sonnet', 'Mon/Wed/Fri',            'draft'),
+  ('beacon',         'Beacon',         'geo-aeo',           'marketing', 'idle',      'sonnet', 'weekly + monthly scan',  'draft'),
+  ('chronicle',      'Chronicle',      'build-in-public',   'marketing', 'idle',      'sonnet', 'Tue/Thu/Sat',            'draft'),
+  ('ledger',         'Ledger',         'feedback',          'product',   'idle',      'sonnet', 'weekly · Sun 05:00 CET', 'read-only'),
+  ('workshop',       'Workshop',       'product-ops',       'product',   'idle',      'sonnet', 'on deploy + daily',      'draft'),
+  ('chamber',        'Chamber',        'meetings',          'product',   'idle',      'sonnet', 'calendar-triggered',     'read-only'),
+  ('archive',        'Archive',        'knowledge',         'knowledge', 'idle',      'sonnet', 'weekly',                 'draft'),
+  ('watchtower',     'Watchtower',     'strategy',          'knowledge', 'idle',      'opus',   'weekly + monthly',       'read-only')
 on conflict (id) do nothing;
 
--- One demo gate: Signal Post has drafted a community post awaiting approval.
--- Its executor is intentionally NOT built in this slice — the gate exists purely
--- so the dashboard approve / hold / edit flow can be exercised against real data.
+-- One demo gate: Signal Post drafted community replies awaiting review. Signal
+-- Post never posts — the human posts manually after approval. The executor is
+-- intentionally NOT built in this slice; the gate exists purely so the dashboard
+-- approve/hold/edit flow can be exercised against real data at Gate E.
 insert into gates (agent_id, kind, hard, summary, payload, state) values
   (
     'signal-post',
     'social_post',
-    false,
-    'Draft community post for r/gamedev — approve to queue for manual posting',
+    true,
+    '3 drafted replies ready for r/GetStudying threads — review wording before you post them yourself',
     jsonb_build_object(
       'channel',    'reddit',
-      'subreddit',  'r/gamedev',
-      'title',      'We are building an AI-run game studio in the open',
-      'body',       'Sharing our week-1 devlog and what the agents shipped this cycle. Honest feedback welcome.',
+      'subreddit',  'r/GetStudying',
+      'replies',    jsonb_build_array(
+        'Have you tried breaking the material into "can I explain this out loud" checks? That is roughly what we are building toward.',
+        'The readiness question is the whole point — happy to share how we are approaching it if useful.',
+        'Spaced repetition helped me here; the trick was tracking what I could actually recall unprompted.'
+      ),
       'draft_note', 'Human posts manually after approval — no auto-posting exists in this slice.'
     ),
     'pending'

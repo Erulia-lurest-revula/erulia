@@ -36,7 +36,7 @@ defaulted or invented.
 
 - [x] **A — Scaffold + config**
 - [x] **B — Supabase schema + types + seed** *(awaiting Gate B: human applies the migration)*
-- [ ] C — Ledger agent (read-only worker)
+- [x] **C — Ledger agent (read-only worker)** *(awaiting Gate C: human runs the route)*
 - [ ] D — n8n trigger
 - [ ] E — Command center dashboard + gate mechanic
 
