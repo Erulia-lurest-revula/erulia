@@ -1,39 +1,75 @@
-/**
- * Command center — placeholder boot page for Milestone A.
- * The real dashboard (map, tick-rule, gate queue, feed) is ported from
- * `erulia-command-center.html` in Milestone E, reading live from Supabase.
- */
-export default function CommandCenterPage() {
-  return (
-    <main
-      style={{
-        minHeight: "100vh",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: "0.75rem",
-        padding: "2rem",
-        textAlign: "center",
-      }}
-    >
-      <span
-        style={{
-          fontSize: "0.75rem",
-          letterSpacing: "0.2em",
-          textTransform: "uppercase",
-          color: "#5cf2b6",
-        }}
-      >
-        Erulia Agent Ops
-      </span>
-      <h1 style={{ margin: 0, fontSize: "1.75rem", fontWeight: 600 }}>
-        Command center — scaffold online
-      </h1>
-      <p style={{ margin: 0, color: "#9aa4b2", maxWidth: "36rem" }}>
-        Milestone A complete. Next: apply the Supabase schema (Milestone B),
-        then wire the Ledger worker and this dashboard to live data.
-      </p>
-    </main>
-  );
+import { redirect } from "next/navigation";
+import { getServerClient } from "@/lib/supabase/server";
+import { CommandCenter } from "@/components/command-center/CommandCenter";
+import {
+  toAgentVMs,
+  toFeedVMs,
+  toGateVMs,
+  toRunHours,
+} from "@/components/command-center/view";
+import type { CommandCenterData, Status } from "@/components/command-center/types";
+import "@/components/command-center/command-center.css";
+
+// Always reflect the live DB + current session.
+export const dynamic = "force-dynamic";
+
+export default async function DashboardPage() {
+  const supabase = await getServerClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+
+  const [agentsRes, gatesRes, runsRes, reportsRes] = await Promise.all([
+    supabase.from("agents").select("*").order("group").order("name"),
+    supabase
+      .from("gates")
+      .select("*")
+      .eq("state", "pending")
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("agent_runs")
+      .select("*")
+      .order("started_at", { ascending: false })
+      .limit(12),
+    supabase
+      .from("reports")
+      .select("agent_id, body, created_at")
+      .order("created_at", { ascending: false })
+      .limit(100),
+  ]);
+
+  const agents = agentsRes.data ?? [];
+  const gates = gatesRes.data ?? [];
+  const runs = runsRes.data ?? [];
+  const reports = reportsRes.data ?? [];
+
+  const nameById: Record<string, string> = {};
+  const statusById: Record<string, Status> = {};
+  for (const a of agents) {
+    nameById[a.id] = a.name;
+    statusById[a.id] = a.status;
+  }
+
+  // latest report summary per agent (reports are newest-first)
+  const latestOutput: Record<string, string | null> = {};
+  for (const r of reports) {
+    if (r.agent_id in latestOutput) continue;
+    const body = r.body;
+    const summary =
+      body && typeof body === "object" && !Array.isArray(body)
+        ? (body as Record<string, unknown>)["summary"]
+        : null;
+    latestOutput[r.agent_id] = typeof summary === "string" ? summary : null;
+  }
+
+  const data: CommandCenterData = {
+    agents: toAgentVMs(agents, latestOutput),
+    gates: toGateVMs(gates, nameById),
+    feed: toFeedVMs(runs, nameById),
+    runHours: toRunHours(runs, statusById),
+    ownerEmail: user.email ?? null,
+  };
+
+  return <CommandCenter data={data} />;
 }

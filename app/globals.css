@@ -1,5 +1,24 @@
 :root {
-  color-scheme: dark;
+  --paper: #e9e3d3;
+  --paper-2: #ded7c4;
+  --field: #c0c9ac;
+  --field-2: #b4be9c;
+  --ink: #23271f;
+  --ink-soft: #3e4437;
+  --structure: #f3efe4;
+  --roof: #4a5142;
+  --roof-2: #565e4c;
+  --line: #8b9773;
+  --green: #2e9e62; /* reserved: healthy / ready / approved ONLY */
+  --amber: #c1832a; /* needs your decision */
+  --red: #b5442c; /* issue */
+  --idle: #9b9e90; /* idle */
+  --slate: #7c8b9a; /* district: marketing */
+  --clay: #a6764f; /* district: product */
+  --sand: #8a8459; /* district: knowledge */
+  --disp: "Clash Display", "Space Grotesk", system-ui, sans-serif;
+  --body: "Satoshi", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
 * {
@@ -9,12 +28,19 @@
 html,
 body {
   margin: 0;
-  padding: 0;
-  min-height: 100%;
-  background: #0b0e14;
-  color: #e6e9ef;
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
-    Helvetica, Arial, sans-serif;
+}
+
+body {
+  font-family: var(--body);
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Keyboard focus is always visible (Gate E a11y). */
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
