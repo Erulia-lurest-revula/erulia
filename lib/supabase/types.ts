@@ -122,6 +122,7 @@ export type Database = {
           created_at: string;
           resolved_at: string | null;
           resolved_by: string | null;
+          resolution_note: string | null;
         };
         Insert: {
           id?: string;
@@ -134,6 +135,7 @@ export type Database = {
           created_at?: string;
           resolved_at?: string | null;
           resolved_by?: string | null;
+          resolution_note?: string | null;
         };
         Update: {
           id?: string;
@@ -146,6 +148,7 @@ export type Database = {
           created_at?: string;
           resolved_at?: string | null;
           resolved_by?: string | null;
+          resolution_note?: string | null;
         };
         Relationships: [
           {
@@ -242,6 +245,21 @@ export type Database = {
           },
         ];
       };
+      message_reads: {
+        Row: {
+          message_id: string;
+          read_at: string;
+        };
+        Insert: {
+          message_id: string;
+          read_at?: string;
+        };
+        Update: {
+          message_id?: string;
+          read_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -254,7 +272,14 @@ export type Database = {
       agent_model: "haiku" | "sonnet" | "opus";
       agent_scope: "read-only" | "draft" | "act";
       agent_status: "healthy" | "attention" | "idle" | "issue";
-      gate_state: "pending" | "approved" | "held" | "editing" | "expired";
+      gate_state:
+        | "pending"
+        | "approved"
+        | "held"
+        | "editing"
+        | "expired"
+        | "rejected"
+        | "deferred";
     };
     CompositeTypes: {
       [_ in never]: never;

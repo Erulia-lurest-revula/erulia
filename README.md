@@ -78,12 +78,28 @@ sound, time-of-day, shirt/hat, motion, text speed.
 | `getRoadmap()` | HQ planning board (done / in flight / ahead) |
 | `requestTask(request)` | HQ outbox — founder assigns a queued task (never executes) |
 
-**To wire the real backend:** implement each `// TODO: wire endpoint` in
-`http-provider.ts` (suggested Next.js API routes are noted per method — all
-must enforce the Supabase session server-side), set
-`NEXT_PUBLIC_CC_PROVIDER=http`, and delete nothing: the mock stays the dev
-fixture. Every gate decision must keep writing the audit row
-(`agent_runs.approved_by`) — the receipt shape expects it.
+**The real backend is wired (Milestone F).** `HttpProvider` talks to Next.js
+routes under `app/api/command-center/*`; each is owner-gated server-side
+(`ownerOr401`) and reads/writes through owner-scoped RLS. Rows are shaped into
+the adapter contract by the pure, unit-tested mappers in
+`lib/command-center/server/mapping.ts` — the 5-state villager machine and the
+ledger derive from real rows only, never simulated. Gate approval writes the
+audited `agent_runs` row (`approved_by = auth.uid()`, enforced by the RLS
+`WITH CHECK`); reject/defer park the gate with the human's note. `requestTask`
+inserts a `queued` task tagged `requested_by=founder` — it never triggers
+execution.
+
+**To go live (Gate F — human steps):**
+1. Apply `supabase/migrations/0002_town_wiring.sql` to the Supabase EU project
+   (adds `rejected`/`deferred` gate states, `gates.resolution_note`, the
+   `tasks` insert policy, and the `message_reads` table). Keep
+   `lib/supabase/types.ts` in lock-step (already updated to match).
+2. Provide `.env.local` with the Supabase URL + anon key (and the
+   `NEXT_PUBLIC_SUPABASE_*` mirrors so the browser session works).
+3. Set `NEXT_PUBLIC_CC_PROVIDER=http`. `/town` is then auth-gated like the
+   dashboard; the mock stays the dev fixture (`npm run dev:mock`).
+
+Mock mode needs none of this and is unaffected.
 
 ## Milestone status
 
