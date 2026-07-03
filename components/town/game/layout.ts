@@ -15,7 +15,8 @@ export type BuildingKind =
   | "town-hall"
   | "gate-house"
   | "archive-hall"
-  | "player-house";
+  | "player-house"
+  | "hq";
 
 export interface BuildingDef {
   /** Routing key: the agent id for houses, the civic id otherwise. */
@@ -114,6 +115,18 @@ export const BUILDINGS: BuildingDef[] = [
     label: "your house",
     color: CIVIC_COLORS.playerHouse,
   },
+  {
+    key: "hq",
+    kind: "hq",
+    tx: 47,
+    ty: 12,
+    w: 10,
+    roofRows: 3,
+    wallRows: 3,
+    doorCols: [51, 52],
+    label: "Headquarters (Planning & Ops)",
+    color: CIVIC_COLORS.hq,
+  },
 ];
 
 /**
@@ -158,10 +171,11 @@ export function isPath(x: number, y: number): boolean {
   if (y === 31 && x >= 3 && x <= 56) return true; // walkway B (row-B doors)
   if (y >= 19 && y <= 20 && x >= 2 && x <= 57) return true; // cross street
   if (x >= 26 && x <= 33 && y >= 16 && y <= 23) return true; // town square
+  if (y === 18 && x >= 51 && x <= 52) return true; // HQ door spur
   return false;
 }
 
 /** Deterministic decorative tree clumps (border ring is generated separately). */
 export const TREE_CLUMPS: ReadonlyArray<readonly [number, number]> = [
-  [24, 14], [35, 14], [9, 16], [50, 16], [9, 23], [50, 23], [24, 33], [35, 33], [2, 13], [57, 13],
+  [24, 14], [35, 14], [9, 16], [9, 23], [50, 23], [24, 33], [35, 33], [2, 13], [44, 12],
 ];

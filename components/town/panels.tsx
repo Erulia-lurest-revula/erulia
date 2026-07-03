@@ -16,6 +16,9 @@ import type {
   LedgerEntry,
   LedgerEntryKind,
   MetricCard,
+  RoadmapItem,
+  RoadmapStatus,
+  TaskRequestReceipt,
   TaskSummary,
 } from "@/lib/command-center/adapter";
 import { getAdapter } from "@/lib/command-center/adapter";
@@ -736,6 +739,205 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
   );
 }
 
+// ─── HQ: planning board ──────────────────────────────────────────────────
+
+const ROADMAP_COLUMNS: Array<{ status: RoadmapStatus; heading: string; icon: string }> = [
+  { status: "done", heading: "Done", icon: "✅" },
+  { status: "in_flight", heading: "In flight", icon: "🛠" },
+  { status: "ahead", heading: "Ahead", icon: "🧭" },
+];
+
+export function PlanningPanel({ onClose }: { onClose: () => void }) {
+  const [roadmap, setRoadmap] = useState<RoadmapItem[] | null>(null);
+  const [snapshot, setSnapshot] = useState<WorldSnapshot | null>(worldState.snapshot);
+  useEffect(() => worldState.subscribe(setSnapshot), []);
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const adapter = await getAdapter();
+      const items = await adapter.getRoadmap();
+      if (!cancelled) setRoadmap(items);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const pending = snapshot?.pendingGates.length ?? 0;
+  const blocked = snapshot?.agents.filter((a) => a.state === "blocked").length ?? 0;
+  const working = snapshot?.agents.filter((a) => a.state === "working").length ?? 0;
+
+  return (
+    <Panel title="Planning board" sub="where we are, at a glance" onClose={onClose}>
+      <div className="town-panel-body">
+        {snapshot && (
+          <p className="town-planning-pulse">
+            Right now: {working} working · {pending} awaiting your decision · {blocked} blocked
+          </p>
+        )}
+        {!roadmap && <p className="town-panel-dim">Pinning up the plan…</p>}
+        {roadmap && (
+          <div className="town-planning-columns">
+            {ROADMAP_COLUMNS.map((column) => (
+              <div key={column.status} className={`town-planning-col town-planning-${column.status}`}>
+                <h3>
+                  {column.icon} {column.heading}
+                </h3>
+                <ul>
+                  {roadmap
+                    .filter((item) => item.status === column.status)
+                    .map((item) => (
+                      <li key={item.id}>
+                        <strong>{item.title}</strong>
+                        <span>{item.detail}</span>
+                      </li>
+                    ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        )}
+        <p className="town-panel-note">
+          The board reads from the adapter (`getRoadmap`) — when the HttpProvider is wired it can
+          derive from real briefings instead of the fixture.
+        </p>
+      </div>
+    </Panel>
+  );
+}
+
+// ─── HQ: founder's outbox (assign ≠ execute) ─────────────────────────────
+
+export function OutboxPanel({
+  onClose,
+  onAssigned,
+}: {
+  onClose: () => void;
+  onAssigned: (receipt: TaskRequestReceipt) => void;
+}) {
+  const [agentId, setAgentId] = useState(AGENT_ROSTER[0]!.id);
+  const [title, setTitle] = useState("");
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [receipt, setReceipt] = useState<TaskRequestReceipt | null>(null);
+  const [mine, setMine] = useState<TaskSummary[] | null>(null);
+
+  const loadMine = async () => {
+    const adapter = await getAdapter();
+    const tasks = await adapter.getTasks();
+    setMine(tasks.filter((t) => t.requestedBy === "founder"));
+  };
+  useEffect(() => {
+    void loadMine();
+  }, []);
+
+  const submit = async () => {
+    if (title.trim().length === 0 || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const adapter = await getAdapter();
+      const result = await adapter.requestTask({ agentId, title: title.trim(), note: note.trim() });
+      setReceipt(result);
+      setTitle("");
+      setNote("");
+      await loadMine();
+      onAssigned(result);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Panel
+      title="Your outbox"
+      sub="assign work to the fleet"
+      onClose={onClose}
+      footer="Esc to close · assigning queues a task — it never executes anything"
+    >
+      <div className="town-panel-body">
+        <div className="town-outbox-form">
+          <label>
+            To
+            <select value={agentId} onChange={(e) => setAgentId(e.target.value as typeof agentId)}>
+              {AGENT_ROSTER.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.building} — {a.agent}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Task
+            <input
+              type="text"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="e.g. Draft a comparison page for spaced-repetition apps"
+            />
+          </label>
+          <label>
+            Note (optional)
+            <textarea
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              rows={2}
+              placeholder="Context the agent should have"
+            />
+          </label>
+          <button
+            type="button"
+            className="town-btn-approve"
+            disabled={title.trim().length === 0 || busy}
+            onClick={() => void submit()}
+          >
+            {busy ? "Filing…" : "📌 Assign task"}
+          </button>
+          {error && <p className="town-panel-error">{error}</p>}
+        </div>
+
+        {receipt && (
+          <div className="town-receipt" role="status">
+            <strong>Filed</strong>
+            <span>
+              {receipt.title} → {rosterAgent(receipt.agentId).building} · queued{" "}
+              {new Date(receipt.requestedAt).toLocaleTimeString()} · picked up on the
+              Orchestrator&apos;s next dispatch
+            </span>
+          </div>
+        )}
+
+        {mine && mine.length > 0 && (
+          <>
+            <h3>Your assignments</h3>
+            <ul className="town-ledger-list">
+              {mine.map((task) => (
+                <li key={task.id}>
+                  <span>📌</span>
+                  <div>
+                    <strong>{task.title}</strong>
+                    <span>
+                      {rosterAgent(task.agentId).building} · {task.state}
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        <p className="town-panel-note">
+          Assigning is an instruction, not an action: the task waits in the queue for the
+          Orchestrator&apos;s normal heartbeat. Agents still only run on their triggers and still
+          can&apos;t touch the outside world without a gate.
+        </p>
+      </div>
+    </Panel>
+  );
+}
+
 // ─── Mailbox ─────────────────────────────────────────────────────────────
 
 export function MailboxPanel({
@@ -851,11 +1053,15 @@ export function QuestLogPanel({
                     title={`Guide me to ${destination}`}
                     onClick={() => onTrack({ title: task.title, buildingKey })}
                   >
-                    <strong>{task.title}</strong>
+                    <strong>
+                      {task.requestedBy === "founder" && "📌 "}
+                      {task.title}
+                    </strong>
                     <span>
                       {rosterAgent(task.agentId).building} ·{" "}
                       <span className={`town-state town-state-q-${task.state}`}>{task.state}</span>
                       {" · "}📍 {destination}
+                      {task.requestedBy === "founder" && " · assigned by you"}
                     </span>
                   </button>
                   {task.gateId && task.state === "gated" && (

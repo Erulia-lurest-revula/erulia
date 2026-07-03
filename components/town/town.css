@@ -668,6 +668,112 @@
   color: var(--idle);
 }
 
+/* ─── HQ: planning board + outbox (UI-E) ─────────────────────────────── */
+
+.town-planning-pulse {
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 6px 10px;
+  background: var(--paper-2);
+  border: 2px solid var(--ink);
+}
+
+.town-planning-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.town-planning-col {
+  border: 2px solid var(--ink);
+  border-top-width: 6px;
+  background: var(--structure);
+  padding: 8px 10px;
+}
+
+.town-planning-done {
+  border-top-color: var(--green);
+}
+
+.town-planning-in_flight {
+  border-top-color: var(--amber);
+}
+
+.town-planning-ahead {
+  border-top-color: var(--slate);
+}
+
+.town-planning-col h3 {
+  margin: 0 0 8px !important;
+}
+
+.town-planning-col ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 !important;
+}
+
+.town-planning-col li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.town-planning-col li span {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+
+.town-outbox-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 2px solid var(--ink);
+  background: var(--paper-2);
+}
+
+.town-outbox-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: var(--mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-soft);
+}
+
+.town-outbox-form input,
+.town-outbox-form select,
+.town-outbox-form textarea {
+  border: 2px solid var(--ink);
+  background: var(--structure);
+  font-family: var(--body);
+  font-size: 14px;
+  padding: 7px 9px;
+}
+
+.town-outbox-form button {
+  align-self: flex-start;
+  border: 2px solid var(--ink);
+  padding: 8px 16px;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.town-outbox-form button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 /* ─── Quest tracker chip + small-screen fallback (UI-D) ──────────────── */
 
 .town-tracker {

@@ -66,7 +66,7 @@ export function DialogueBox({
     const agent = snapshot.agents.find((a) => a.id === agentId) ?? null;
     const gates = snapshot.pendingGates.filter((g) => g.agentId === agentId);
     setNode(
-      buildIntro(heartCount, agent, gates, setNodeAndReset, onClose, onOpenGate),
+      buildIntro(heartCount, agent, gates, roster.trigger, setNodeAndReset, onClose, onOpenGate),
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [snapshot]);
@@ -178,6 +178,7 @@ function buildIntro(
   heartCount: number,
   agent: AgentStatus | null,
   gates: Gate[],
+  trigger: string,
   go: (node: Node) => void,
   onClose: () => void,
   onOpenGate: (gateId: string) => void,
@@ -191,7 +192,7 @@ function buildIntro(
   const intro: Node = {
     text: agent?.currentTask
       ? `${greeting}Right now I'm on: ${agent.currentTask}`
-      : `${greeting}Nothing on my desk right now — enjoying the square.`,
+      : `${greeting}Recharging between runs ☕ — my next trigger is: ${trigger}.`,
     choices: [],
   };
 

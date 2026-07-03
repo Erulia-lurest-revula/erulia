@@ -7,7 +7,7 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import type { GateDecisionReceipt } from "@/lib/command-center/adapter";
+import type { GateDecisionReceipt, TaskRequestReceipt } from "@/lib/command-center/adapter";
 import { providerName } from "@/lib/command-center/adapter";
 import { rosterAgent } from "@/lib/command-center/roster";
 import { townEvents, type PanelRequest } from "./event-bus";
@@ -23,7 +23,9 @@ import {
   GateListPanel,
   MailboxPanel,
   NoticePanel,
+  OutboxPanel,
   PhonePanel,
+  PlanningPanel,
   QuestLogPanel,
   SettingsPanel,
   TerminalPanel,
@@ -244,6 +246,18 @@ export default function TownGame() {
       )}
       {panel?.kind === "settings" && <SettingsPanel onClose={closePanel} />}
       {panel?.kind === "phone" && <PhonePanel onClose={closePanel} />}
+      {panel?.kind === "planning" && <PlanningPanel onClose={closePanel} />}
+      {panel?.kind === "outbox" && (
+        <OutboxPanel
+          onClose={closePanel}
+          onAssigned={(receipt: TaskRequestReceipt) =>
+            pushToast(
+              `📌 Assigned to ${rosterAgent(receipt.agentId).building}: "${receipt.title}" — queued for dispatch.`,
+              "gold",
+            )
+          }
+        />
+      )}
 
       {dialogue && (
         <DialogueBox

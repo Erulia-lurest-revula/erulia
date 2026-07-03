@@ -18,7 +18,10 @@ import type {
   LedgerEntry,
   LedgerQuery,
   MetricCard,
+  RoadmapItem,
   SeasonInfo,
+  TaskRequest,
+  TaskRequestReceipt,
   TaskSummary,
 } from "./adapter";
 import type { AgentId } from "./roster";
@@ -317,6 +320,19 @@ const MESSAGES: AgentMessage[] = [
   { id: "msg-4", agentId: "archive", subject: "2 skills updated this week", body: "Synthesized the briefing-format and outreach learnings into SKILL.md updates. Merge is queued for your approval next cycle.", sentAt: iso(0.2 * HOUR), read: false },
 ];
 
+// ─── Roadmap: the real project state, so the board is useful on day one ──
+
+const ROADMAP: RoadmapItem[] = [
+  { id: "rm-01", status: "done", title: "Backend spine (Milestones A–E)", detail: "Supabase schema + RLS, Ledger read-only worker, n8n weekly trigger, dashboard + gate mechanic" },
+  { id: "rm-02", status: "done", title: "Town frontend (Gates UI-A → UI-D)", detail: "Walkable town, 5-state villagers, typed-confirmation approvals, HUD, quests, phone rides — all on mock data" },
+  { id: "rm-03", status: "done", title: "Game-feel overhaul (UI-B.5)", detail: "Camera zoom, character sprites, day/night, progression layer" },
+  { id: "rm-04", status: "in_flight", title: "Town PR review", detail: "milestone-ui-town → milestone-e-dashboard; human review + merge" },
+  { id: "rm-05", status: "in_flight", title: "Human infra steps (Gates B/D/E)", detail: "Apply migration to Supabase EU, import n8n workflow + credentials, promote preview deploy" },
+  { id: "rm-06", status: "ahead", title: "Wire HttpProvider", detail: "Implement the TODO endpoints against real API routes; NEXT_PUBLIC_CC_PROVIDER=http; keep the agent_runs audit row on every decision" },
+  { id: "rm-07", status: "ahead", title: "Phase 1 agents live", detail: "Studio (Higgsfield clips), Beacon (GEO drafts), Workshop (regression triage) — each behind its own gate" },
+  { id: "rm-08", status: "ahead", title: "Phase 2 flywheel", detail: "Chamber briefs, Watchtower monthly re-balance, Archive full skill library" },
+];
+
 // ─── Provider ────────────────────────────────────────────────────────────
 
 export class MockProvider implements CommandCenterAdapter {
@@ -327,6 +343,7 @@ export class MockProvider implements CommandCenterAdapter {
   private metrics = clone(METRICS);
   private messages = clone(MESSAGES);
   private decisionCounter = 0;
+  private taskCounter = 0;
 
   constructor() {
     const rosterIds = new Set(AGENT_ROSTER.map((a) => a.id));
@@ -397,6 +414,36 @@ export class MockProvider implements CommandCenterAdapter {
 
   async getSeason(): Promise<SeasonInfo> {
     return { label: "Phase 0 · Hub Launch Sprint" };
+  }
+
+  async getRoadmap(): Promise<RoadmapItem[]> {
+    return clone(ROADMAP);
+  }
+
+  /**
+   * Founder assigns a task: it joins the queue for normal dispatch. This
+   * never triggers execution — it is an instruction row, not an action.
+   */
+  async requestTask(request: TaskRequest): Promise<TaskRequestReceipt> {
+    if (!AGENT_ROSTER.some((a) => a.id === request.agentId)) {
+      throw new Error(`Unknown roster agent: ${request.agentId}`);
+    }
+    if (request.title.trim().length === 0) throw new Error("A task title is required.");
+    const taskId = `task-f${++this.taskCounter}`;
+    this.tasks.unshift({
+      id: taskId,
+      agentId: request.agentId,
+      title: request.title.trim(),
+      state: "queued",
+      requestedBy: "founder",
+    });
+    return {
+      taskId,
+      agentId: request.agentId,
+      title: request.title.trim(),
+      requestedBy: "founder",
+      requestedAt: new Date().toISOString(),
+    };
   }
 
   /**

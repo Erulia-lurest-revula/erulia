@@ -66,6 +66,9 @@ export const TILESET_MANIFEST = {
   cart: t("vehicle-cart", "Golf cart ride (phone-spawned)", 56, 40),
   segway: t("vehicle-segway", "Segway ride (phone-spawned)", 24, 40),
   guideArrow: t("guide-arrow", "Quest-tracking pointer above the player", 28, 22),
+  coffeeMachine: t("tile-coffee", "HQ coffee machine (idle agents recharge here)", 32, 44),
+  gymRack: t("tile-gym", "HQ gym rack (real self-improvement runs show here)", 48, 40),
+  plant: t("tile-plant", "Office plant", 24, 36),
 } as const;
 
 export type TextureId = keyof typeof TILESET_MANIFEST;

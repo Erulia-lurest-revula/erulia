@@ -51,6 +51,8 @@ export interface TaskSummary {
   state: TaskState;
   /** Set when the task is waiting on a human gate decision. */
   gateId?: string;
+  /** Set when a human assigned this task from the HQ outbox ("founder"). */
+  requestedBy?: string;
 }
 
 export type GateStatus = "pending" | "approved" | "rejected" | "deferred";
@@ -142,6 +144,36 @@ export interface SeasonInfo {
   label: string; // e.g. sprint name
 }
 
+// ─── HQ: planning board + founder outbox (Gate UI-E) ─────────────────────
+
+export type RoadmapStatus = "done" | "in_flight" | "ahead";
+
+export interface RoadmapItem {
+  id: string;
+  title: string;
+  detail: string;
+  status: RoadmapStatus;
+}
+
+export interface TaskRequest {
+  agentId: AgentId;
+  title: string;
+  note: string;
+}
+
+/**
+ * Receipt for a founder-assigned task. Assigning is NOT executing: the task
+ * lands in the queue for the Orchestrator's normal dispatch; agents still
+ * only run via their triggers and still cannot act without a gate.
+ */
+export interface TaskRequestReceipt {
+  taskId: string;
+  agentId: AgentId;
+  title: string;
+  requestedBy: string;
+  requestedAt: string; // ISO
+}
+
 // ─── Contract ────────────────────────────────────────────────────────────
 
 export interface CommandCenterAdapter {
@@ -157,6 +189,10 @@ export interface CommandCenterAdapter {
   getMessages(): Promise<AgentMessage[]>;
   markMessageRead(id: string): Promise<void>;
   getSeason(): Promise<SeasonInfo>;
+  /** HQ planning board: done / in flight / ahead. */
+  getRoadmap(): Promise<RoadmapItem[]>;
+  /** HQ outbox: founder assigns a task (queued for normal dispatch — never executes anything). */
+  requestTask(request: TaskRequest): Promise<TaskRequestReceipt>;
 }
 
 // ─── Provider selection ──────────────────────────────────────────────────

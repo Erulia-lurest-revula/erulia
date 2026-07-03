@@ -68,6 +68,7 @@ const LABEL_ICONS: Record<string, string> = {
   "gate-house": "📜",
   "archive-hall": "🗄️",
   "player-house": "🏡",
+  hq: "🏢",
 };
 
 type KeyMap = Record<

@@ -75,6 +75,8 @@ sound, time-of-day, shirt/hat, motion, text speed.
 | `getMetrics()` | notice-board cards vs kill criteria |
 | `getMessages()` / `markMessageRead(id)` | mailbox + HUD badge |
 | `getSeason()` | HUD season label |
+| `getRoadmap()` | HQ planning board (done / in flight / ahead) |
+| `requestTask(request)` | HQ outbox — founder assigns a queued task (never executes) |
 
 **To wire the real backend:** implement each `// TODO: wire endpoint` in
 `http-provider.ts` (suggested Next.js API routes are noted per method — all

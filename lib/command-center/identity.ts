@@ -59,6 +59,7 @@ export const CIVIC_COLORS = {
   gateHouse: 0xd8a62a,
   archiveHall: 0x97906a,
   playerHouse: 0x8a5f38,
+  hq: 0x37474f,
 } as const;
 
 export const hex = (n: number): string => `#${n.toString(16).padStart(6, "0")}`;

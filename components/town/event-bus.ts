@@ -15,7 +15,9 @@ export type PanelRequest =
   | { kind: "mailbox" }
   | { kind: "settings" }
   | { kind: "quests" }
-  | { kind: "phone" };
+  | { kind: "phone" }
+  | { kind: "planning" }
+  | { kind: "outbox" };
 
 export interface TownEvents {
   /** Interaction prompt to float over the canvas ("E — Enter …"), null to hide. */

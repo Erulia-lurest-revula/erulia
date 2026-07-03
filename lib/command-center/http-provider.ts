@@ -19,7 +19,10 @@ import type {
   LedgerEntry,
   LedgerQuery,
   MetricCard,
+  RoadmapItem,
   SeasonInfo,
+  TaskRequest,
+  TaskRequestReceipt,
   TaskSummary,
 } from "./adapter";
 
@@ -90,5 +93,19 @@ export class HttpProvider implements CommandCenterAdapter {
   async getSeason(): Promise<SeasonInfo> {
     // TODO: wire endpoint — GET /api/command-center/season (sprint label)
     throw new NotWiredError("getSeason");
+  }
+
+  async getRoadmap(): Promise<RoadmapItem[]> {
+    // TODO: wire endpoint — GET /api/command-center/roadmap (or derive from a
+    // roadmap table / briefings; static file acceptable for v1)
+    throw new NotWiredError("getRoadmap");
+  }
+
+  async requestTask(_request: TaskRequest): Promise<TaskRequestReceipt> {
+    // TODO: wire endpoint — POST /api/command-center/tasks { agentId, title, note }
+    // Writes a `tasks` row (state=queued, meta.requested_by=founder). The
+    // Orchestrator dispatches on its normal heartbeat — this endpoint must
+    // NEVER trigger agent execution directly.
+    throw new NotWiredError("requestTask");
   }
 }

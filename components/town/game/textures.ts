@@ -260,6 +260,33 @@ const drawers: Record<string, (g: G) => void> = {
     px(g, 0x549a4c, 2, 2, 4, 3);
     px(g, 0x3e7d3a, 4, 4, 3, 3);
   },
+  "tile-coffee": (g) => {
+    px(g, 0x2c3440, 4, 4, 24, 34); // machine body
+    px(g, 0x3a4450, 4, 4, 24, 6); // top
+    px(g, 0x7fd4a0, 8, 12, 16, 6); // display
+    px(g, 0xb5442c, 10, 22, 5, 5); // buttons
+    px(g, 0xd8a62a, 17, 22, 5, 5);
+    px(g, 0x8b9299, 12, 30, 8, 6); // dispenser
+    px(g, 0xf3efe4, 13, 36, 6, 4); // cup
+  },
+  "tile-gym": (g) => {
+    px(g, 0x555f66, 4, 30, 40, 6); // bench base
+    px(g, 0xb5442c, 8, 22, 8, 8); // weights
+    px(g, 0xb5442c, 32, 22, 8, 8);
+    px(g, 0x33302c, 16, 24, 16, 4); // bar
+    px(g, 0x8b9299, 2, 6, 4, 30); // rack posts
+    px(g, 0x8b9299, 42, 6, 4, 30);
+    px(g, 0x33302c, 2, 6, 44, 4); // top bar
+    px(g, 0x3e6e91, 10, 2, 6, 10); // hanging band
+  },
+  "tile-plant": (g) => {
+    px(g, 0xa6764f, 6, 26, 12, 10); // pot
+    px(g, 0x8a5f38, 6, 26, 12, 3);
+    px(g, 0x2f6330, 8, 8, 8, 18); // stem/leaves
+    px(g, 0x549a4c, 2, 4, 8, 10);
+    px(g, 0x549a4c, 14, 2, 8, 12);
+    px(g, 0x3e7d3a, 8, 0, 8, 8);
+  },
   "guide-arrow": (g) => {
     // chevron pointing right (rotated at runtime), gold with ink outline
     g.fillStyle(0x23271f, 1);
