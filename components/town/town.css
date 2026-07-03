@@ -1,0 +1,1139 @@
+/* Town shell — everything textual lives in these DOM overlays, never in
+   the canvas. Parchment panels + chunky 2px pixel borders per the art
+   direction; dense data (logs, payloads) always in the mono stack. */
+
+.town-root {
+  position: fixed;
+  inset: 0;
+  background: #1d2418;
+  overflow: hidden;
+}
+
+.town-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.town-canvas canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+
+.town-boot {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--paper);
+  font-family: var(--mono);
+  font-size: 14px;
+}
+
+.town-hint {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 6px 10px;
+  background: rgba(35, 39, 31, 0.85);
+  color: var(--paper);
+  border: 2px solid var(--paper);
+  font-family: var(--mono);
+  font-size: 12px;
+  user-select: none;
+}
+
+.town-prompt {
+  position: absolute;
+  left: 50%;
+  bottom: 96px;
+  transform: translateX(-50%);
+  padding: 8px 14px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: 4px 4px 0 rgba(35, 39, 31, 0.55);
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 600;
+  user-select: none;
+}
+
+/* ─── Panels ─────────────────────────────────────────────────────────── */
+
+.town-panel-backdrop {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(29, 36, 24, 0.55);
+}
+
+.town-panel {
+  width: min(560px, calc(100vw - 48px));
+  max-height: calc(100vh - 96px);
+  overflow: auto;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: 6px 6px 0 rgba(35, 39, 31, 0.6);
+  animation: town-panel-pop 160ms ease-out;
+}
+
+@keyframes town-panel-pop {
+  from {
+    transform: scale(0.95) translateY(6px);
+    opacity: 0;
+  }
+}
+
+.town-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 2px solid var(--ink);
+  background: var(--paper-2);
+}
+
+.town-panel-header h2 {
+  margin: 0;
+  font-family: var(--disp);
+  font-size: 18px;
+  letter-spacing: 0.02em;
+}
+
+.town-panel-sub {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.town-panel-header button {
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1;
+  padding: 5px 8px;
+  cursor: pointer;
+}
+
+.town-panel-header button:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.town-panel-body {
+  padding: 14px 16px;
+}
+
+.town-panel-body dl {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 6px 12px;
+  margin: 0 0 14px;
+  font-size: 14px;
+}
+
+.town-panel-body dt {
+  font-family: var(--mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+}
+
+.town-panel-body dd {
+  margin: 0;
+}
+
+.town-panel-body h3 {
+  margin: 0 0 6px;
+  font-family: var(--mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+}
+
+.town-panel-log {
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--ink);
+  color: var(--field);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.town-panel-footer {
+  padding: 8px 16px;
+  border-top: 2px solid var(--ink);
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+
+.town-panel-error {
+  padding: 14px 16px;
+  color: var(--red);
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.town-panel-dim {
+  padding: 14px 16px;
+  color: var(--ink-soft);
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.town-panel-note {
+  margin: 12px 0 0;
+  padding: 8px 10px;
+  border: 2px dashed var(--ink-soft);
+  color: var(--ink-soft);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.town-back {
+  margin: 0 0 10px;
+  border: 2px solid var(--ink);
+  background: var(--paper-2);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+.town-back:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.town-panel-body section h3,
+.town-panel-body > h3 {
+  margin: 12px 0 6px;
+}
+
+.town-panel-body p {
+  margin: 6px 0;
+  font-size: 14px;
+}
+
+.town-panel-body ul {
+  margin: 6px 0;
+  padding-left: 20px;
+  font-size: 14px;
+}
+
+/* ─── Briefing table ─────────────────────────────────────────────────── */
+
+.town-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.town-table th {
+  font-family: var(--mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+  text-align: left;
+  padding: 4px 8px 4px 0;
+  border-bottom: 2px solid var(--ink);
+}
+
+.town-table td {
+  padding: 6px 8px 6px 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+/* ─── Gate documents + ledger lists ──────────────────────────────────── */
+
+.town-doc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 !important;
+}
+
+.town-doc-list li + li {
+  margin-top: 8px;
+}
+
+.town-doc-list button {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border: 2px solid var(--ink);
+  background: var(--structure);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.town-doc-list button:hover,
+.town-doc-list button:focus-visible {
+  background: var(--paper-2);
+}
+
+.town-doc-list button span {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.town-ledger-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 !important;
+}
+
+.town-ledger-list li {
+  display: flex;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.town-ledger-list li > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.town-ledger-list li > div > span {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+
+.town-diff .diff-add {
+  color: var(--green);
+}
+
+.town-diff .diff-del {
+  color: #e08a72;
+}
+
+/* ─── Dialogue box ───────────────────────────────────────────────────── */
+
+.town-dialogue {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 14px;
+  width: min(680px, calc(100vw - 48px));
+  padding: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: 6px 6px 0 rgba(35, 39, 31, 0.6);
+}
+
+.town-dialogue-portrait {
+  width: 96px;
+  height: 96px;
+  image-rendering: pixelated;
+  border: 2px solid var(--ink);
+  flex-shrink: 0;
+}
+
+.town-dialogue-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.town-dialogue-name {
+  display: inline-block;
+  font-family: var(--disp);
+  font-size: 16px;
+  font-weight: 700;
+  border-bottom: 3px solid;
+  margin-bottom: 6px;
+}
+
+.town-dialogue-name span {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.town-dialogue-text {
+  margin: 0 0 10px;
+  min-height: 40px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.town-dialogue-caret {
+  animation: town-caret 0.8s steps(1) infinite;
+}
+
+@keyframes town-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+.town-dialogue-choices {
+  list-style: none;
+  margin: 0 0 6px;
+  padding: 0;
+}
+
+.town-dialogue-choices button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 4px 8px;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.town-dialogue-choices button.is-selected {
+  background: var(--paper-2);
+  outline: 2px solid var(--ink);
+}
+
+.town-dialogue-hint {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+
+/* ─── HUD (UI-C) ─────────────────────────────────────────────────────── */
+
+.town-hud-left {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: 4px 4px 0 rgba(35, 39, 31, 0.55);
+  font-family: var(--mono);
+  font-size: 13px;
+  user-select: none;
+}
+
+.town-hud-clock {
+  font-weight: 700;
+}
+
+.town-hud-date,
+.town-hud-season {
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.town-hud-season {
+  border-left: 2px solid var(--line);
+  padding-left: 10px;
+}
+
+.town-hud-right {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  gap: 8px;
+}
+
+.town-badge {
+  padding: 6px 10px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 rgba(35, 39, 31, 0.55);
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.town-badge:hover {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 rgba(35, 39, 31, 0.55);
+}
+
+.town-badge-gates {
+  background: var(--amber);
+  color: var(--paper);
+}
+
+.town-badge-blocked {
+  background: var(--red);
+  color: var(--paper);
+}
+
+/* ─── Building labels (world-anchored DOM) ───────────────────────────── */
+
+.town-labels {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.town-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  padding: 2px 8px 3px;
+  background: rgba(35, 39, 31, 0.82);
+  color: var(--paper);
+  border-bottom: 3px solid;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  will-change: transform;
+}
+
+.town-label-icon {
+  font-size: 12px;
+}
+
+/* ─── Toasts ─────────────────────────────────────────────────────────── */
+
+.town-toasts {
+  position: absolute;
+  left: 12px;
+  bottom: 52px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: min(460px, 70vw);
+  pointer-events: none;
+}
+
+.town-toast {
+  padding: 8px 12px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-left-width: 6px;
+  box-shadow: 4px 4px 0 rgba(35, 39, 31, 0.55);
+  font-family: var(--mono);
+  font-size: 12px;
+  animation: town-panel-pop 180ms ease-out;
+}
+
+.town-toast-gold {
+  border-left-color: var(--amber);
+}
+
+.town-toast-red {
+  border-left-color: var(--red);
+}
+
+.town-toast-green {
+  border-left-color: var(--green);
+}
+
+/* ─── Phone ──────────────────────────────────────────────────────────── */
+
+.town-phone-button {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 46px;
+  height: 58px;
+  background: var(--ink);
+  color: var(--paper);
+  border: 2px solid var(--paper);
+  border-radius: 8px;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.town-phone-button:hover {
+  transform: translateY(-2px);
+}
+
+.town-phone {
+  position: absolute;
+  right: 12px;
+  bottom: 80px;
+  width: 250px;
+  background: var(--ink);
+  color: var(--paper);
+  border: 3px solid var(--paper);
+  border-radius: 14px;
+  padding: 10px 12px 12px;
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.5);
+  animation: town-panel-pop 160ms ease-out;
+}
+
+.town-phone-notch {
+  width: 60px;
+  height: 5px;
+  margin: 0 auto 8px;
+  background: var(--paper);
+  border-radius: 3px;
+  opacity: 0.5;
+}
+
+.town-phone-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.town-phone-header button {
+  background: transparent;
+  color: var(--paper);
+  border: 1px solid var(--paper);
+  font-family: var(--mono);
+  cursor: pointer;
+  padding: 2px 6px;
+}
+
+.town-phone-rides {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.town-phone-rides button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  background: rgba(233, 227, 211, 0.08);
+  color: var(--paper);
+  border: 2px solid transparent;
+  border-radius: 8px;
+  font-family: var(--body);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.town-phone-rides button:hover {
+  background: rgba(233, 227, 211, 0.16);
+}
+
+.town-phone-rides button.is-selected {
+  border-color: var(--amber);
+}
+
+.town-phone-ride-icon {
+  font-size: 20px;
+}
+
+.town-phone-rides em {
+  display: block;
+  font-style: normal;
+  font-size: 11px;
+  color: var(--idle);
+}
+
+.town-phone-note {
+  margin: 10px 0 0;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--idle);
+}
+
+/* ─── Quest tracker chip + small-screen fallback (UI-D) ──────────────── */
+
+.town-tracker {
+  position: absolute;
+  top: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  background: var(--amber);
+  color: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: 4px 4px 0 rgba(35, 39, 31, 0.55);
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  max-width: min(560px, 80vw);
+}
+
+.town-tracker button {
+  border: 2px solid var(--paper);
+  background: transparent;
+  color: var(--paper);
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1;
+  padding: 3px 6px;
+  cursor: pointer;
+}
+
+.town-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  color: var(--paper);
+  text-align: center;
+  padding: 24px;
+}
+
+.town-fallback h1 {
+  font-family: var(--disp);
+  font-size: 24px;
+  margin: 0 0 12px;
+}
+
+.town-fallback p {
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.7;
+  max-width: 420px;
+  margin: 0 auto;
+  color: var(--paper-2);
+}
+
+/* ─── Gate decisions ─────────────────────────────────────────────────── */
+
+.town-decision {
+  margin-top: 10px;
+  padding: 12px;
+  border: 2px solid var(--ink);
+  background: var(--paper-2);
+}
+
+.town-decision-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.town-decision-buttons button {
+  border: 2px solid var(--ink);
+  padding: 7px 14px;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  background: var(--structure);
+  color: var(--ink);
+}
+
+.town-decision-buttons button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.town-btn-approve {
+  background: var(--green) !important;
+  color: var(--paper) !important;
+}
+
+.town-btn-reject {
+  background: var(--red) !important;
+  color: var(--paper) !important;
+}
+
+.town-btn-defer {
+  background: var(--amber) !important;
+  color: var(--paper) !important;
+}
+
+.town-confirm input,
+.town-confirm textarea {
+  display: block;
+  width: 100%;
+  margin: 8px 0;
+  padding: 8px 10px;
+  border: 2px solid var(--ink);
+  background: var(--structure);
+  font-family: var(--mono);
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+.town-receipt {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 2px solid var(--green);
+  background: var(--structure);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.town-gate-pending {
+  background: var(--amber);
+  color: var(--paper);
+}
+
+.town-gate-approved {
+  background: var(--green);
+  color: var(--paper);
+}
+
+.town-gate-rejected {
+  background: var(--red);
+  color: var(--paper);
+}
+
+.town-gate-deferred {
+  background: var(--idle);
+  color: var(--paper);
+}
+
+/* ─── Metrics, quests, mailbox, archive filters ──────────────────────── */
+
+.town-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 6px 0 10px;
+}
+
+.town-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 2px solid var(--ink);
+  border-left-width: 6px;
+  background: var(--structure);
+}
+
+.town-metric-green {
+  border-left-color: var(--green);
+}
+
+.town-metric-amber {
+  border-left-color: var(--amber);
+}
+
+.town-metric-red {
+  border-left-color: var(--red);
+}
+
+.town-metric-name {
+  font-family: var(--mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-soft);
+}
+
+.town-metric-value {
+  font-family: var(--disp);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.town-metric-threshold {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+
+.town-metric-kill {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--red);
+}
+
+.town-quest-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 !important;
+}
+
+.town-quest-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.town-quest-main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  font-size: 14px;
+  flex: 1;
+  text-align: left;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--body);
+  padding: 4px;
+  cursor: pointer;
+}
+
+.town-quest-main:hover,
+.town-quest-main:focus-visible {
+  background: var(--paper-2);
+}
+
+.town-quest-main > span {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+
+.town-quest-gate {
+  border: 2px solid var(--amber);
+  background: var(--amber);
+  color: var(--paper);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.town-state-q-gated {
+  background: var(--amber);
+  color: var(--paper);
+}
+
+.town-state-q-blocked {
+  background: var(--red);
+  color: var(--paper);
+}
+
+.town-state-q-active {
+  background: var(--field);
+}
+
+.town-state-q-queued,
+.town-state-q-done {
+  background: var(--paper-2);
+  color: var(--ink-soft);
+}
+
+.town-state-q-gated,
+.town-state-q-blocked,
+.town-state-q-active,
+.town-state-q-queued,
+.town-state-q-done {
+  display: inline-block;
+  padding: 1px 6px;
+  border: 1px solid var(--ink);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.town-mail-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 !important;
+}
+
+.town-mail-list > li {
+  border-bottom: 1px solid var(--line);
+}
+
+.town-mail-list button:not(.town-back) {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  text-align: left;
+  padding: 8px 4px;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.town-mail-list li.is-unread strong {
+  font-weight: 800;
+}
+
+.town-mail-list li:not(.is-unread) strong {
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.town-mail-list button span {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+
+.town-mail-body {
+  padding: 0 4px 10px;
+  font-size: 14px;
+}
+
+.town-archive-filters {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.town-archive-filters input,
+.town-archive-filters select {
+  border: 2px solid var(--ink);
+  background: var(--structure);
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 6px 8px;
+}
+
+.town-archive-filters input {
+  flex: 1;
+  min-width: 160px;
+}
+
+/* ─── Progression + settings (UI-B.5) ────────────────────────────────── */
+
+.town-hearts {
+  margin-left: 10px;
+  font-size: 13px;
+  color: var(--red);
+  letter-spacing: 1px;
+}
+
+.town-hearts-empty {
+  color: var(--line);
+}
+
+.town-xp-bar {
+  height: 14px;
+  border: 2px solid var(--ink);
+  background: var(--paper-2);
+  margin: 4px 0 6px;
+}
+
+.town-xp-fill {
+  height: 100%;
+  background: var(--amber);
+}
+
+.town-setting-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  margin: 4px 0;
+  cursor: pointer;
+}
+
+.town-setting-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 8px;
+}
+
+.town-setting-options button {
+  border: 2px solid var(--ink);
+  background: var(--structure);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+
+.town-setting-options button.is-selected {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.town-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 8px;
+}
+
+.town-swatch {
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--ink);
+  cursor: pointer;
+  padding: 0;
+}
+
+.town-swatch.is-selected {
+  outline: 3px solid var(--amber);
+  outline-offset: 1px;
+}
+
+/* Villager/agent state chips — green stays reserved for healthy/approved. */
+.town-state {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 2px solid var(--ink);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.town-state-working {
+  background: var(--field);
+}
+
+.town-state-idle {
+  background: var(--paper-2);
+  color: var(--ink-soft);
+}
+
+.town-state-blocked {
+  background: var(--red);
+  color: var(--paper);
+}
+
+.town-state-awaiting_gate {
+  background: var(--amber);
+  color: var(--paper);
+}
+
+.town-state-done_recently {
+  background: var(--green);
+  color: var(--paper);
+}

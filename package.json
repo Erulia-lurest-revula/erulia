@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:mock": "cross-env NEXT_PUBLIC_CC_PROVIDER=mock next dev",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
@@ -14,6 +15,7 @@
     "@supabase/ssr": "0.12.0",
     "@supabase/supabase-js": "2.110.0",
     "next": "16.2.9",
+    "phaser": "^3.90.0",
     "react": "19.2.7",
     "react-dom": "19.2.7",
     "server-only": "0.0.1",
@@ -23,6 +25,7 @@
     "@types/node": "26.0.1",
     "@types/react": "19.2.17",
     "@types/react-dom": "19.2.3",
+    "cross-env": "^10.1.0",
     "typescript": "6.0.3",
     "vitest": "4.1.9"
   }

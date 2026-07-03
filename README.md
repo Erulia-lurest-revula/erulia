@@ -28,9 +28,60 @@ defaulted or invented.
 | Script              | What it does                          |
 | ------------------- | ------------------------------------- |
 | `npm run dev`       | Local dev server                      |
+| `npm run dev:mock`  | Dev server with the town in mock mode |
 | `npm run build`     | Production build                      |
 | `npm run typecheck` | `tsc --noEmit` (strict)               |
 | `npm run test`      | Vitest unit tests                     |
+
+## Command Center town (`/town`)
+
+A Stardew-style walkable view of the agent fleet (Phaser 3 canvas + React DOM
+overlays). Every backend interaction goes through the single adapter interface
+at **`lib/command-center/adapter.ts`** (this repo has no `src/` — top-level
+`lib/` is the convention; per the Gate UI-A ruling this path is canonical).
+Provider selection via `NEXT_PUBLIC_CC_PROVIDER`:
+
+- `mock` — deterministic in-memory fixture (`mock-provider.ts`), dev-only.
+  `/town` skips the Supabase session check only in this explicit mode, and
+  never in production: production builds refuse any provider except `http`
+  (guard in `next.config.mjs`).
+- `http` — typed stub (`http-provider.ts`) wired to the real API later;
+  `/town` is auth-gated like the rest of the app.
+
+Agent names render exclusively from `lib/command-center/roster.ts` (verbatim
+§2 roster; `tests/roster.test.ts` guards against drift from `supabase/seed.sql`).
+All art is isolated behind `lib/command-center/tileset-manifest.ts` and
+credited in [`ASSETS.md`](./ASSETS.md).
+
+### Controls
+
+WASD/arrows move · **E**/Space interact · **Tab** quest log (click a quest to
+get guided to its building) · **M** map overview toggle · **P** phone (spawn
+rides) · mouse wheel zoom · **Esc** close. HUD badges deep-link to panels —
+walking is flavor, never a requirement. Settings (player's house desk):
+sound, time-of-day, shirt/hat, motion, text speed.
+
+### The adapter contract
+
+`CommandCenterAdapter` (in `adapter.ts`) is the entire backend surface:
+
+| Method | Feeds |
+| --- | --- |
+| `getAgents()` | villager states, terminals, briefing |
+| `getTasks()` | quest log |
+| `getGates(filter)` / `getGate(id)` | Gate House queue + document view |
+| `approveGate/rejectGate/deferGate(id, note)` | typed-confirmation decisions → receipt |
+| `getLedger(query)` | Archive search, town XP, friendship hearts |
+| `getMetrics()` | notice-board cards vs kill criteria |
+| `getMessages()` / `markMessageRead(id)` | mailbox + HUD badge |
+| `getSeason()` | HUD season label |
+
+**To wire the real backend:** implement each `// TODO: wire endpoint` in
+`http-provider.ts` (suggested Next.js API routes are noted per method — all
+must enforce the Supabase session server-side), set
+`NEXT_PUBLIC_CC_PROVIDER=http`, and delete nothing: the mock stays the dev
+fixture. Every gate decision must keep writing the audit row
+(`agent_runs.approved_by`) — the receipt shape expects it.
 
 ## Milestone status
 
