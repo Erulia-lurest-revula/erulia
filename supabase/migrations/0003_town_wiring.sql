@@ -1,5 +1,6 @@
--- 0002_town_wiring.sql — Milestone F: wire the town UI to the real schema.
--- Human applies (Gate F) — Claude Code does not run this.
+-- 0003_town_wiring.sql — Milestone F: wire the town UI to the real schema.
+-- Apply after 0001_init.sql and 0002_realtime.sql. Human applies (Gate F) —
+-- Claude Code does not run this.
 --
 -- 1. The town's Gate House distinguishes REJECT (won't ship) from DEFER
 --    (revisit later); the Phase-0 enum only had 'held'. Add both values —

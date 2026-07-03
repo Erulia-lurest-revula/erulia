@@ -90,7 +90,7 @@ inserts a `queued` task tagged `requested_by=founder` — it never triggers
 execution.
 
 **To go live (Gate F — human steps):**
-1. Apply `supabase/migrations/0002_town_wiring.sql` to the Supabase EU project
+1. Apply `supabase/migrations/0003_town_wiring.sql` to the Supabase EU project
    (adds `rejected`/`deferred` gate states, `gates.resolution_note`, the
    `tasks` insert policy, and the `message_reads` table). Keep
    `lib/supabase/types.ts` in lock-step (already updated to match).
