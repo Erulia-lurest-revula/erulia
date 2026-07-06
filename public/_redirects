@@ -1,0 +1,4 @@
+# SPA fallback (Netlify / Cloudflare Pages): serve the app for every route,
+# so /privacy and /terms resolve client-side. Unknown paths (e.g. /revula
+# pre-launch) land on the homepage instead of a bare 404.
+/* /index.html 200
